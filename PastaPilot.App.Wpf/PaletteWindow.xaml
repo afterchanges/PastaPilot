@@ -2,6 +2,11 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Pasta Pilot" Width="700" Height="520" WindowStyle="ToolWindow" Topmost="True">
+  <Window.InputBindings>
+    <KeyBinding Key="Enter" Command="{Binding CopyCommand}" />
+    <KeyBinding Modifiers="Control" Key="Enter" Command="{Binding CopyPlainCommand}" />
+  </Window.InputBindings>
+
   <DockPanel Margin="8">
     <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,0,0,8" Height="28" />
     <ListView x:Name="List" SelectionMode="Single">
@@ -17,6 +22,12 @@
           </Grid>
         </DataTemplate>
       </ListView.ItemTemplate>
+      <ListView.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Copy" Click="CopyMenu_Click"/>
+          <MenuItem Header="Copy (plain)" Click="CopyPlainMenu_Click"/>
+        </ContextMenu>
+      </ListView.ContextMenu>
     </ListView>
   </DockPanel>
 </Window>

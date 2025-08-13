@@ -47,13 +47,13 @@ public partial class App : System.Windows.Application
         _host = Host.CreateDefaultBuilder()
             .ConfigureServices(services =>
             {
-                services.AddDbContext<ClipboardDbContext>(o => o.UseSqlite($"Data Source={DbPath}"));
-                services.AddScoped<IClipboardStore, EfClipboardStore>();
-                services.AddSingleton<MessageWindow>();      // hidden hwnd owner
-                services.AddSingleton<TrayService>();
-                services.AddSingleton<HotkeyService>();
-                services.AddTransient<PaletteWindow>();
-                services.AddHostedService<ClipboardWatcher>();
+                services.AddDbContext<PastaPilot.Infrastructure.ClipboardDbContext>(o => o.UseSqlite($"Data Source={DbPath}"));
+                services.AddScoped<PastaPilot.Domain.IClipboardStore, PastaPilot.Infrastructure.EfClipboardStore>();
+                services.AddSingleton<PastaPilot.App.Wpf.MessageWindow>();
+                services.AddSingleton<PastaPilot.App.Wpf.TrayService>();
+                services.AddSingleton<PastaPilot.App.Wpf.HotkeyService>();
+                services.AddTransient<PastaPilot.App.Wpf.PaletteWindow>();
+                services.AddHostedService<PastaPilot.App.Wpf.ClipboardWatcher>();
             })
             .Build();
 

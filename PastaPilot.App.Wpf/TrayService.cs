@@ -1,3 +1,9 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace PastaPilot.App.Wpf;
+
 public sealed class TrayService : IDisposable
 {
     private NotifyIcon? _icon;
@@ -25,8 +31,8 @@ public sealed class TrayService : IDisposable
     {
         if (_icon is null) return;
         _icon.BalloonTipTitle = "Clipboard Pilot";
-        _icon.BalloonTipText  = text;
-        _icon.BalloonTipIcon  = ToolTipIcon.Info;
+        _icon.BalloonTipText = text;
+        _icon.BalloonTipIcon = ToolTipIcon.Info;
         _icon.ShowBalloonTip(3000); // ~3 seconds
     }
 

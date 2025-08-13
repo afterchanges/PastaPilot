@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Input;
 
 namespace PastaPilot.App.Wpf;
 
@@ -16,13 +15,12 @@ public sealed class HotkeyService
         _window.HotkeyPressed += (_, __) => TogglePalette();
         _tray.ShowPalette     += (_, __) => TogglePalette();
 
-        _window.Show(); // ensures HWND exists so RegisterHotKey succeeds
+        _window.Show(); // ensure HWND exists (RegisterHotKey needs it)
     }
 
     private void TogglePalette()
     {
         if (_palette.IsVisible) { _palette.Hide(); return; }
-        // Simple centering; you can position under caret later
         _palette.Left = SystemParameters.WorkArea.Left + (SystemParameters.WorkArea.Width - _palette.Width) / 2;
         _palette.Top  = SystemParameters.WorkArea.Top  + (SystemParameters.WorkArea.Height - _palette.Height) / 4;
         _palette.Show();

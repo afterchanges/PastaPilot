@@ -10,11 +10,20 @@ public partial class PaletteWindow : Window
     private readonly IClipboardStore _store;
     public ObservableCollection<HistoryRow> Items { get; } = new();
 
+    public ICommand CopyCommand { get; }
+    public ICommand CopyPlainCommand { get; }
+
     public PaletteWindow(IClipboardStore store)
     {
         InitializeComponent();
         _store = store;
+        DataContext = this;
         List.ItemsSource = Items;
+
+        CopyCommand = new RoutedCommand();
+        CopyPlainCommand = new RoutedCommand();
+        CommandBindings.Add(new CommandBinding(CopyCommand, async (_, __) => await CopySelected(false)));
+        CommandBindings.Add(new CommandBinding(CopyPlainCommand, async (_, __) => await CopySelected(true)));
 
         Loaded += async (_, __) => await ReloadAsync();
         Activated += async (_, __) => { if (string.IsNullOrWhiteSpace(SearchBox.Text)) await ReloadAsync(); };
@@ -25,10 +34,13 @@ public partial class PaletteWindow : Window
             await SearchAsync(SearchBox.Text);
         };
 
-        List.MouseDoubleClick += (_, __) => CopySelected();
-        List.PreviewKeyDown += (_, e) => { if (e.Key == Key.Enter) { CopySelected(); e.Handled = true; } };
+        List.MouseDoubleClick += async (_, __) => await CopySelected(false);
+        List.PreviewKeyDown += async (_, e) =>
+        {
+            if (e.Key == Key.Enter) { await CopySelected(false); e.Handled = true; }
+        };
 
-        ItemBus.Captured += async (_, __) => { if (!IsVisible) return; await ReloadAsync(); };
+        ItemBus.Captured += async (_, __) => { if (IsVisible && string.IsNullOrWhiteSpace(SearchBox.Text)) await ReloadAsync(); };
     }
 
     private async Task ReloadAsync()
@@ -36,6 +48,7 @@ public partial class PaletteWindow : Window
         Items.Clear();
         await foreach (var it in _store.LatestAsync(50))
             Items.Add(new HistoryRow { Time = it.Utc.ToLocalTime(), Preview = it.Text ?? "[non-text]", Item = it });
+        if (Items.Count > 0) List.SelectedIndex = 0;
     }
 
     private async Task SearchAsync(string q)
@@ -43,14 +56,25 @@ public partial class PaletteWindow : Window
         Items.Clear();
         await foreach (var it in _store.SearchAsync(q, 50))
             Items.Add(new HistoryRow { Time = it.Utc.ToLocalTime(), Preview = it.Text ?? "[non-text]", Item = it });
+        if (Items.Count > 0) List.SelectedIndex = 0;
     }
 
-    private void CopySelected()
+    private async void CopyMenu_Click(object sender, RoutedEventArgs e) => await CopySelected(false);
+    private async void CopyPlainMenu_Click(object sender, RoutedEventArgs e) => await CopySelected(true);
+
+    private async Task CopySelected(bool plain)
     {
         if (List.SelectedItem is not HistoryRow row) return;
         var it = row.Item;
-        if (it.Kind == ClipboardKind.Text && it.Text is not null)
-            System.Windows.Clipboard.SetText(it.Text);
-        Hide();
+
+        // v1: only text. (HTML/RTF/Image come later.)
+        var text = it.Text ?? "";
+        if (plain) text = StripFormatting(text); // here it's already plain, but keeps API
+
+        var ok = await ClipboardHelper.TrySetTextAsync(text);
+        if (ok) Hide(); // copy succeeded → close palette
+        else System.Windows.MessageBox.Show("Could not access the clipboard (another app is locking it). Try again.");
     }
+
+    private static string StripFormatting(string s) => s; // placeholder for future HTML/RTF
 }
