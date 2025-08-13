@@ -4,8 +4,7 @@
              xmlns:local="clr-namespace:PastaPilot.App.Wpf"
              ShutdownMode="OnExplicitShutdown"
              Startup="OnStartup"
-             Exit="OnExit"
-             StartupUri="MainWindow.xaml">
+             Exit="OnExit">
     <Application.Resources>
          
     </Application.Resources>

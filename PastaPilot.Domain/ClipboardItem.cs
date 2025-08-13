@@ -13,4 +13,17 @@ public class ClipboardItem
     public bool IsFavorite { get; set; }
     public string[] Tags { get; set; } = Array.Empty<string>();
 
+    public ClipboardItem(ItemId id, ClipboardKind kind, DateTime utc, string? text, string? html, string? rtf, byte[]? image, string? hash, bool isFavorite, string[] tags)
+    {
+        Id = id;
+        Kind = kind;        
+        Utc = utc;
+        Text = text;
+        Html = html;
+        Rtf = rtf;
+        Image = image;
+        Hash = hash;
+        IsFavorite = isFavorite;
+        Tags = tags;
+    }
 }

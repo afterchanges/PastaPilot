@@ -36,6 +36,9 @@ public partial class App : System.Windows.Application
         return true;
     }
 
+    public void Notify(string text) => _tray?.ShowBalloon(text);
+
+
     private async void OnStartup(object sender, StartupEventArgs e)
     {
         if (!EnsureSingleInstance()) return;
@@ -46,19 +49,31 @@ public partial class App : System.Windows.Application
             {
                 services.AddDbContext<ClipboardDbContext>(o => o.UseSqlite($"Data Source={DbPath}"));
                 services.AddScoped<IClipboardStore, EfClipboardStore>();
-                services.AddSingleton<MessageWindow>();
+                services.AddSingleton<MessageWindow>();      // hidden hwnd owner
                 services.AddSingleton<TrayService>();
                 services.AddSingleton<HotkeyService>();
-                services.AddHostedService<ClipboardWatcher>();
                 services.AddTransient<PaletteWindow>();
+                services.AddHostedService<ClipboardWatcher>();
             })
             .Build();
 
+        // Auto-create/update DB on first run
+        using (var scope = _host.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ClipboardDbContext>();
+            await db.Database.MigrateAsync();
+        }
+
         await _host.StartAsync();
+
+        // Force-create HotkeyService so it calls MessageWindow.Show() and registers the hotkey
+        _ = _host.Services.GetRequiredService<HotkeyService>();
 
         _tray = _host.Services.GetRequiredService<TrayService>();
         _tray.Init();
+        _tray.ShowBalloon("Clipboard Pilot is running. Press Win+Shift+V.");
     }
+
 
     private async void OnExit(object sender, ExitEventArgs e)
     {

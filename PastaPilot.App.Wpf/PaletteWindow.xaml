@@ -5,12 +5,18 @@
   <DockPanel Margin="8">
     <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,0,0,8" Height="28" />
     <ListView x:Name="List" SelectionMode="Single">
-      <ListView.View>
-        <GridView>
-          <GridViewColumn Width="120" Header="Time" DisplayMemberBinding="{Binding Utc}"/>
-          <GridViewColumn Width="520" Header="Preview" DisplayMemberBinding="{Binding Preview}"/>
-        </GridView>
-      </ListView.View>
+      <ListView.ItemTemplate>
+        <DataTemplate>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="140"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{Binding Time}" Margin="0,0,8,0"/>
+            <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Text="{Binding Preview}"/>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
     </ListView>
   </DockPanel>
 </Window>
