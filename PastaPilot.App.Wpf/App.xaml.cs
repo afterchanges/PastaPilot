@@ -50,6 +50,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<TrayService>();
                 services.AddSingleton<HotkeyService>();
                 services.AddHostedService<ClipboardWatcher>();
+                services.AddTransient<PaletteWindow>();
             })
             .Build();
 
