@@ -49,7 +49,7 @@ public partial class App : System.Windows.Application
                 services.AddSingleton<MessageWindow>();
                 services.AddSingleton<TrayService>();
                 services.AddSingleton<HotkeyService>();
-                // services.AddHostedService<ClipboardWatcher>();
+                services.AddHostedService<ClipboardWatcher>();
             })
             .Build();
 
