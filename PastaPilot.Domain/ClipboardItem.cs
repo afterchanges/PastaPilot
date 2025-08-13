@@ -11,6 +11,6 @@ public class ClipboardItem
     public byte[]? Image { get; set; }
     public string? Hash { get; set; }
     public bool IsFavorite { get; set; }
-    public string[] Tags { get; set; }
+    public string[] Tags { get; set; } = Array.Empty<string>();
 
 }
